@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Web Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <div class="icon">🐳</div>
+
+            <h1>Docker Web Application</h1>
+
+            <p class="subtitle">
+                Welcome! My application is running inside a Docker container.
+            </p>
+
+            <div class="status">
+                <span class="dot"></span>
+                Application Status: Healthy
+            </div>
+
+            <a href="/health" class="button">Check Health</a>
+
+            <p class="footer">
+                Built using HTML, CSS, Python Flask & Docker
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>
