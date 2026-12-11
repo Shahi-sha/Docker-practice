@@ -1,0 +1,38 @@
+TASK-4: Make the image production-style
+GOAL:Improve your Dockerfile with good practices.
+--------------------------------------------------
+1 Use a slim base image with a pinned version (never latest).
+2 Use a multi-stage build so build tools are not in the final image.
+3 Run the app as a non-root user with USER.
+4 Add a .dockerignore file and a HEALTHCHECK.
+5 Confirm it works: docker exec whoami should show the user is not root.
+ 
+CHANGES MADE TO IMPROVE THE DOCKERFILE:
+----------------------------------------
+1.used slim image with version specification to reduce the size of the image because using latest would create a image of big size.
+  --> FROM python:3.12-slim-bookworm AS builder
+2.used multi stage build to keep the final Docker image small
+     (i have splited as build stage [AS builder] then final image stage)
+                          stage 1: builder stage[Install Flask dependencies Temporary build stage] 
+                          stage 2: final image[Copy only required dependencies + app.py Clean runtime image]
+3.avoid running containers as root because root has full privileges.running as a root user will have huge security concern 
+    RUN useradd -m appuser --> this will create new normal user named app user
+    USER appuser --> this command will switch from root user to appuser(normaluser)
+4.added the .dockerignore file because it tells Docker engine which files and folders to exclude  or ignored from the Docker for building image.
+    __pycache__ = ignores the python's cache folder and files
+    *.pyc       = ignores the python's compilation files
+     .git       = ignores the git repository data
+5.added health check because it will say whether my application is running properly or not when the container is starts running
+    HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
+    if the health check is successfull = the docker engine will show healthy status
+    if the health check is unsuccessfull = the docker engine will show unhealthy status
+
+COMMANDS USED:
+--------------
+1.docker build -t dockerimprove . = used to build a image named as dockerimprove using docker file.
+2.docker images = shows the built image with all its specifications now the size of the image content is 46.9 MB disk usage is 193 MB.
+3.docker run -itd -p 8080:5000 --name=container dockerimprove  =used to create a container with portmapping 
+4.docker ps = used to check the running container (it displays healthy under the status)
+5.curl http://localhost:8080 = this is used to check whether the application is running or not (it returns 200 as status code and OK in status description and displays the message"Hello, Flask Docker!")
+6.http://localhost:8080/health = used to display the health check status on browser (it returns "Healthy" on my browser)
+7.docker exec container whoami= displays as a what user under which the application is running (it returns as appuser[normal user])
