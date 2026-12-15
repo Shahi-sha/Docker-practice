@@ -1,0 +1,42 @@
+TASK-6:Scan the image for vulnerabilities
+GOAL:Find known security problems in an image.
+--------------------------------------------------
+1.Install Trivy, or run it as a container, and scan your image.
+Where: Your laptop
+2.Pick the 3 most serious findings. For each: what it is, how severe, how to fix it (for example update the base image or
+a package).
+3.Rebuild with a fix and scan again.
+---------------------------------------------------------
+workflow:
+---------------------------------------------------------
+Step 1: create a flask application 
+Step 2: create a docker file 
+Step 3: build image 
+Step 4: run application 
+Step 5: scan using trivy 
+Step 6: identify the vulnerability 
+Step 7: fix the image(update the image/package) 
+Step 8: rebuild the image 
+Step 9: scan again using trivy 
+step 10: compare with before and after
+ 
+COMMANDS USED:
+---------------------
+docker build -t vulscan . = creating image named vulscan(vulnerability scan)
+docker images = shows the image id,disk usage,content size
+docker run -itd -p 8080:5000 --name=beforescan vulscan = creation and runnin a container named before scan with port mapping
+curl http://localhost:8080 = this shows the output whether my application is running properly or not (it shows the output "Hello! Trivy Vulnerability Scanning Task" with " {"status":"healthy"}")
+docker login = logging in to the docker hub for downloading trivy image
+docker pull aquasec/trivy:0.77.0 = this command is used to pull the trivy as image with version specification
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image vulscan = this is the most important command for scanning the vulnerability 
+          1.docker run	= Runs a Docker container.
+          2. --rm	    = Automatically removes the temporary container after scanning.
+          3. -v         = this is used to Mounts a volume or file into the container.
+          4. /var/run/docker.sock:/var/run/docker.sock	= Allows Trivy image to access the local Docker engine.
+          5. aquasec/trivy:0.77.0	= Trivy scanner image with version 0.77.0.
+          6. image	= Specifies that Trivy will scan a Docker image.
+          7. vulscan =	The target image to scan.
+(after executing this command the scanning have been completed 100% scanned and the scanning report have been generated as a table)
+docker build --no-cache -t vulscan:1.1 . =rebuild the image after the changes with using tag and no cache 
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image vulscan:1.1 = again scanning for vulnerability
+
