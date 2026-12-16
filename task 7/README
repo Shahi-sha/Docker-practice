@@ -1,0 +1,38 @@
+TASK-7:Multi-service Compose stack
+GOAL: Run an app, a database and a cache together.
+----------------------------------------------------------------------
+1 Write a docker-compose.yml with the app, PostgreSQL and Redis.
+2 Use a named volume for the database and a custom network.
+Where: Your laptop
+3 Start with docker compose up -d and check docker compose ps and the logs.
+4 Add some data, run docker compose down then up again, and prove the data is still there. (Do not use -v.)
+----------------------------------------------------------------------
+STEPS:
+----------------------------------------------------------------------
+1. create project folder (app.py ,requirements.txt,Dockerfile and docker-compose.yml)
+2. write the flask application code that connects to the postgresql(database) and redis (cache management)
+3. Create a Dockerfile that helps to build the flask image
+4. create a Docker-compose.yml file to configure the flask ,postgresql,redis
+5. create a named volumed for the database(postgresql) to maintain the data persistence.
+6. create a own network for the communication between the containers
+7. start all the services.
+8. add data to database and redis and verify the stored data.
+9. intentionally down the container and check for the container persistency.
+----------------------------------------------------------------------
+COMMANDS USED:
+----------------------------------------------------------------------
+1. docker compose config = validate the dokcer compose file.
+2. docker compose up -d --build = this command is used to start all the services simultaneously.
+3. docker images= this shows all three images (postgres:16 ,redis:7,task7-app:latest)
+4. docker compose ps = this shows the running container (3 container one is postgresql and another one is redis container and the last one is app container)
+5. curl http://localhost:5000 = displays my flask application output (it shows[" Data added to PostgreSQL and Redis!"])
+6. docker compose exec postgres psql -U admin -d mydb -c "SELECT * FROM users;" = this command is used to verify my postgresql output (it shows ["names column with a record containing user 1"])
+7. docker compose exec redis redis-cli GET username= returns the username of the database (it shows ["user1"])
+-----------------------------------------------------------------------
+TEST DATA PERSISTENCE:
+-----------------------------------------------------------------------
+intentinally downing the container to check the data persistency 
+COMMANDS:
+1. docker compose down = this will remove all the services
+2. docker compose up -d = starts and runs the containers
+3. docker compose exec postgres psql -U admin -d mydb -c "SELECT * FROM users;" = this again verifies the database it have returned the same username ["user 1"]
