@@ -1,0 +1,34 @@
+TASK-8:Config and secrets
+GOAL:  Handle settings and passwords safely.
+-------------------------------------------------------------------------
+Goal: Handle settings and passwords safely.
+1. Pass settings through environment variables and an .env file.
+2. Add .env to .gitignore. Commit a .env.example with fake values only.
+3. Prove no password is baked into the image: check docker history and docker inspect.
+----------------------------------------------------------------
+Hand in: .env.example and a note showing how you checked the image.
+----------------------------------------------------------------
+STEPS:
+1. create a flask application,.env file,and also create a .env.example file
+2. configure .gitignore and .dockerignore so that it prevents from tracking and prevents the .env entering the build context.
+3. build the docker compose image using
+4. run the docker container and see the output
+5. check the image 
+---------------------------------------------------------------
+COMMANDS USED:
+---------------------------------------------------------------
+1. docker compose config =validates docker compose file's configuration
+2. docker compose images =displays the images
+3. docker compose build = used to build application image
+4. docker compose up -d = this is used to start all the services.
+5. docker compose ps = shows all 3 running container
+6. curl http://localhost:5000 = shows the application output 
+           --> ["Data added to PostgreSQL and Redis!"]
+-------------------------------------------
+VERIFICATION:
+-------------------------------------------
+COMMANDS:
+1. git status = this ensures the .env not appear in untracked files
+2. $IMAGE_ID = docker compose images -q app = this command is used to retrive the image id 
+3. docker image inspect $IMAGE_ID = it displays the information in json format (the password is not exposed it shows only the environment variable)
+4. docker history (image id of app container) = this ensures the password is not exposed only env variable is shown
