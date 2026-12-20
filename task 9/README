@@ -1,0 +1,39 @@
+TASK-9:Restarts and limits
+GOAL: Make the stack recover from failures.
+-------------------------------------------------------------------------
+1 Add a restart policy and depends_on with a database health check.
+2 Set CPU and memory limits on the app.
+3 Kill the app container with docker kill and watch it come back.
+4 Push the app past its memory limit and note what happens.
+----------------------------------------------------------------
+Hand in: Notes on what you observed.
+---------------------------------------------------------------- 
+STEPS:
+1. added a restart policy inside your docker-compose.yml so that it automatically restarts the containers.
+2. added a postgresql health check using pg_is ready in docker-compose.yml
+3. Configured depends on with condition that is if the services is healthy the application waits for the database.
+4. set up CPU and Memory limits for my flask application
+5. build and start the docker compose stack 
+6. verify the health status of the database
+7. kill the flask app and observer the automatic restart
+8. allocate the memory beyond the specified limit and make observation on container's behavior.
+-------------------------------------------------------
+COMMANDS USED:
+1. docker compose config = this validates the configuration of the docker-compose.yml file
+2. docker compose up -d --build =builds  the application image and start all services.
+3. docker compose ps = displays all 3 running container
+4. docker inspect task9-postgres-1 --format='{{.State.Health.Status}}' =displays the status of the database (it returned "healthy")
+-------------------------------------------------------
+TEST and VERIFICATION:
+-------------------------------------------------------
+(intentionally killing the container to check whether it restarts or not and checking the CPU and memory limit)
+COMMANDS USED:
+-----------------------------------------------------------------------------------------------------
+1. docker kill task9-app-1 = forcefully terminating the running flask application
+2. docker inspect task9-app-1 --format='Restart Count: {{.RestartCount}}' = this command is used to display
+[killing a container forcefully does not initiate the restart policy it consider it as a mannual stop ]
+3. docker inspect task9-app-1 --format='{{.HostConfig.RestartPolicy.Name}}' =this command is used to check the restart policy in my docker compose.yml file
+4. docker stats = used to display memory usage
+5. curl.exe http://localhost:5000/memory-test =the application will be keep on running but continously allocating memory
+6. docker inspect task09-app-1 --format='Status: {{.State.Status}} | OOMKilled: {{.State.OOMKilled}} | Exit Code: {{.State.ExitCode}}' = used to ensure whether oom killing have been initiated or 
+based on the oom killed output the restart policy have been initiated [i have checked the restart policy it showed as 1]
