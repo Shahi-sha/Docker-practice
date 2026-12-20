@@ -37,6 +37,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Intentional failure test
+        run: exit 1
 
       - name: Build Docker image
         uses: docker/build-push-action@v6
