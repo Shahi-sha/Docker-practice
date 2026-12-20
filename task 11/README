@@ -1,0 +1,74 @@
+TASK-11: Registry and image tags
+GOAL: Store and version images properly.
+-------------------------------------------------------------------------
+1 Create a repository (private is fine) on Docker Hub or GitHub Container Registry.
+2 Tag the image with a version (for example 1.0.0) and the Git commit ID, then push.
+3 Delete it locally, pull it again, and run it.
+4 Explain why deploying latest is risky.
+----------------------------------------------------------------
+Hand in: The registry link and a short explanation.
+----------------------------------------------------------------
+REGISTRY LINK: https://hub.docker.com/r/shahira073/task11-app
+----------------------------------------------------------------
+STEPS:
+1. Created a simple Node.js app (app.js), a Dockerfile, .dockerignore and .gitignore.
+2. Initialised a Git repository and made a commit to get the commit ID (b104b68).
+3. Created a private repository named task11-app on Docker Hub.
+4. Logged in to Docker Hub from the terminal.
+5. Built the image from the Dockerfile with APP_VERSION=1.0.0.
+6. Tagged the image with the version (1.0.0) and the Git commit ID (b104b68).
+7. Pushed both tags to Docker Hub and confirmed them on the Tags tab.
+8. Deleted all local copies of the image.
+9. Pulled the image again from Docker Hub and ran it as a container.
+10. Tested the app on port 3000 and verified it returned version 1.0.0.
+11. Stopped and removed the container to clean up.
+-------------------------------------------------------
+COMMANDS USED:
+1. git init = creates a new Git repository
+2. git add . = stages all project files
+3. git commit -m "Initial commit: Task 11 app" = saves the code as a commit
+4. git rev-parse --short HEAD = displays the short commit ID (b104b68)
+5. docker login = logs in to Docker Hub
+6. docker build --build-arg APP_VERSION=1.0.0 -t task11-app:build . = builds the image from the Dockerfile
+7. docker images = lists the images stored locally
+-------------------------------------------------------
+TAGGING AND PUSHING:
+-------------------------------------------------------
+COMMANDS USED:
+-----------------------------------------------------------------------------------------------------
+1. docker tag task11-app:build shahira073/task11-app:1.0.0 = adds the version tag
+2. docker tag task11-app:build shahira073/task11-app:b104b68 = adds the Git commit ID tag
+   [both tags point to the same image ID, so they are the same image with two names]
+3. docker push shahira073/task11-app:1.0.0 = uploads the version tag to Docker Hub
+4. docker push shahira073/task11-app:b104b68 = uploads the commit ID tag to Docker Hub
+   [the Tags tab on Docker Hub showed both 1.0.0 and b104b68 with the same digest]
+-------------------------------------------------------
+DELETE, PULL AND RUN (TEST and VERIFICATION):
+-------------------------------------------------------
+(deleting the image locally to prove it can be recovered from the registry)
+COMMANDS USED:
+-----------------------------------------------------------------------------------------------------
+1. docker rmi shahira073/task11-app:1.0.0 = removes the version tag locally
+2. docker rmi shahira073/task11-app:b104b68 = removes the commit ID tag locally
+3. docker rmi task11-app:build = removes the original build image
+4. docker images = confirms the image is no longer present locally
+5. docker pull shahira073/task11-app:1.0.0 = downloads the image again from Docker Hub
+6. docker run -d --name task11 -p 3000:3000 shahira073/task11-app:1.0.0 = runs the pulled image in the background
+7. curl http://localhost:3000 = tests the app
+   [it returned JSON with "version":"1.0.0", which proves the image pulled from the registry works]
+8. docker stop task11 = stops the container
+9. docker rm task11 = removes the container
+-------------------------------------------------------
+WHY DEPLOYING "latest" IS RISKY:
+-------------------------------------------------------
+1. latest is only a tag name, it does not mean newest or stable. It is mutable, so it can be moved to a different image at any time.
+2. Not reproducible: the same docker pull app:latest can give different software on different days or servers.
+3. Hard to roll back: if latest breaks there is no previous latest to return to. With 1.0.0 or b104b68 the old tag can be redeployed.
+4. Inconsistent environments: servers that pull at different times or use cached copies run different versions.
+5. No traceability: it is not possible to tell which commit or release is running.
+6. Unreviewed changes: any push, even an untested one, can reach production automatically.
+7. Docker uses latest by default when no tag is given, so it shows no clear intent.
+BEST PRACTICE: deploy a fixed version tag (1.0.0), the commit ID (b104b68), or the immutable digest (image@sha256:...).
+-------------------------------------------------------
+RESULT:
+The image was tagged with 1.0.0 and b104b68, pushed to Docker Hub, deleted locally, pulled again and run successfully on port 3000.
