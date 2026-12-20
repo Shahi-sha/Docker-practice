@@ -1,0 +1,39 @@
+TASK-10:Add monitoring
+GOAL: See what your containers are doing.
+-------------------------------------------------------------------------
+1. Add Prometheus and Grafana to the same Compose file.
+2. Scrape metrics from the app, or use cAdvisor for container CPU and memory.
+3. Build one Grafana dashboard: CPU, memory and request count
+----------------------------------------------------------------
+Hand in: A dashboard screenshot and your config files.
+---------------------------------------------------------------- 
+TOOLS USED:
+---------------------------
+1. Docker Compose
+2. Prometheus
+3. Grafana
+4. cAdvisor
+5. Flask
+---------------------------------------------
+IMPLEMENTATION STEPS:
+1. Added Prometheus metrics to my flask application.
+2. Created a /metrics endpoint.
+3. Configured Prometheus to scrape Flask.
+4. Added cAdvisor to monitor Docker containers.
+5. Connected Grafana to Prometheus.
+6. Created a Grafana monitoring dashboard.
+---------------------------------------------
+metrics that are configured and monitored:
+-------------------------------------------
+1. Application CPU Usage
+2. Application Memory Usage
+3. Total HTTP Request Count
+4. HTTP request per seconds
+---------------------------------------------
+COMMANDS USED:
+---------------------------------------------
+1. docker compose config =validates all compose configurations
+2. docker compose build app = builds the image
+3. docker compose up -d =starts all the services at background
+4. docker compose ps = displays all running container(totally 6 containers are running now!)
+----------------------------------------------
