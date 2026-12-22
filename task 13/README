@@ -1,0 +1,122 @@
+TASK-13: Troubleshooting Drill
+
+GOAL: Fix problems the way you would on the job.
+
+----------------------------------------------------------------------
+
+1. Fix three broken setups given by the mentor (a crashing container, an unreachable service, a database connection failure).
+2. Share your screen and think aloud. Check logs first, then configuration, then network.
+
+Where: Your laptop, sharing your screen
+
+3. Fix each one.
+
+Hand in: Short fix notes for each setup.
+
+----------------------------------------------------------------------
+
+STEPS:
+
+----------------------------------------------------------------------
+
+1. Open the broken project folder and check which containers are running.
+2. Check the logs of the failing service and read the error.
+3. Check the configuration (docker-compose.yml, Dockerfile, environment variables).
+4. Check the network (ports, service names, custom network).
+5. Fix one problem at a time.
+6. Start the services again and verify the fix.
+7. Write the fix notes.
+
+Note: The commands below use the service names app, postgres and redis, port 5000, user admin and database mydb. Change them if the broken setup uses different ones.
+
+----------------------------------------------------------------------
+
+COMMANDS USED (FIRST CHECK FOR EVERY SETUP):
+
+----------------------------------------------------------------------
+
+1. docker compose ps -a = shows all containers, including stopped ones.
+2. docker compose logs --tail=50 app = shows the last 50 log lines of the app (replace app with postgres or redis).
+3. docker compose config = validates the compose file and shows the final values.
+4. docker compose up -d = applies changes made in docker-compose.yml.
+5. docker compose up -d --build = rebuilds the image after changing the code, Dockerfile or requirements.txt.
+
+----------------------------------------------------------------------
+
+SETUP 1: CRASHING CONTAINER
+
+----------------------------------------------------------------------
+
+COMMANDS:
+
+1. docker compose ps -a = look for "Exited" or "Restarting" and the exit code.
+2. docker compose logs --tail=50 app = find the error (usually near the bottom).
+3. docker compose config = check command, environment variables and volumes.
+4. docker compose run --rm app sh = opens a shell in a new app container to check the files.
+
+COMMON CAUSES:
+
+- Exit code 1 = application error (code error, missing variable).
+- Exit code 127 = command not found (wrong CMD, or package not installed).
+- Exit code 137 = container was killed (often out of memory).
+- "ModuleNotFoundError" = add the package to requirements.txt and rebuild.
+
+----------------------------------------------------------------------
+
+SETUP 2: UNREACHABLE SERVICE
+
+----------------------------------------------------------------------
+
+COMMANDS:
+
+1. docker compose logs --tail=50 app = check that Flask started, and on which address.
+2. docker compose ps = check the port mapping (it should show 5000->5000).
+3. curl -v http://localhost:5000 = tests the app from the laptop.
+4. docker compose exec app python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:5000').read())" = tests the app from inside the container.
+5. docker network ls = lists the networks.
+6. docker network inspect <network_name> = shows which containers are on the network.
+
+COMMON CAUSES:
+
+- Flask listens on 127.0.0.1 = use app.run(host="0.0.0.0", port=5000).
+- Wrong or missing port mapping = add "5000:5000" under ports.
+- Works inside the container but not from the laptop = check the host address and port mapping.
+- Services on different networks = put them on the same custom network.
+
+----------------------------------------------------------------------
+
+SETUP 3: DATABASE CONNECTION FAILURE
+
+----------------------------------------------------------------------
+
+COMMANDS:
+
+1. docker compose logs --tail=50 app = read the connection error.
+2. docker compose logs --tail=50 postgres = check for startup or password errors.
+3. docker compose exec postgres pg_isready -U admin -d mydb = checks that PostgreSQL accepts connections.
+4. docker compose exec app env = shows the database host, user and password used by the app.
+5. docker compose exec app python -c "import socket; print(socket.gethostbyname('postgres'))" = checks that the app can find the database by name.
+6. docker compose exec -e PGPASSWORD=<password> postgres psql -h postgres -U admin -d mydb -c "SELECT 1;" = tests the password over the network.
+
+COMMON CAUSES:
+
+- "could not translate host name" = wrong host name, database stopped, or different network. Use the service name, not localhost.
+- "connection refused" = database not ready, or wrong host or port (PostgreSQL uses 5432).
+- "password authentication failed" = user or password does not match.
+- "database does not exist" = database name does not match.
+- App starts before the database is ready = add a healthcheck to postgres and use depends_on with condition: service_healthy.
+
+Important: Changing POSTGRES_PASSWORD in the compose file does not change the password in an existing volume. Change it inside the database (run docker compose exec postgres psql -U admin -d mydb, then \password admin). Do not use docker compose down -v, because it deletes the data.
+
+----------------------------------------------------------------------
+
+VERIFY THE FIX:
+
+----------------------------------------------------------------------
+
+1. docker compose ps = all 3 containers are running.
+2. curl http://localhost:5000 = the application responds.
+3. docker compose logs --tail=20 app = no new errors.
+
+----------------------------------------------------------------------
+
